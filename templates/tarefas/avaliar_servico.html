@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Avaliar Serviço</title>
+
+    <style>
+        /* Configurações gerais */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f4f8;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* Caixa do formulário */
+        .container {
+            max-width: 500px;
+            margin: 50px auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px #ccc;
+        }
+
+        h1 {
+            text-align: center;
+            color: #263238;
+        }
+
+        /* Campos do formulário */
+        select, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-top: 8px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #2e7d32;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #1b5e20;
+        }
+
+        .info {
+            background-color: #e3f2fd;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        a {
+            display: block;
+            margin-top: 15px;
+            text-align: center;
+            color: #1976d2;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Avaliar Serviço</h1>
+
+    <!-- Exibe informações do serviço que será avaliado -->
+    <div class="info">
+
+        <p>
+            <strong>Serviço:</strong>
+            {{ agendamento.servico }}
+        </p>
+
+        <p>
+            <strong>Prestador:</strong>
+            {{ agendamento.prestador }}
+        </p>
+
+    </div>
+
+    <!-- Formulário de avaliação -->
+    <form method="POST">
+
+        <!-- Proteção CSRF do Django -->
+        {% csrf_token %}
+
+        <!-- Campo para selecionar a nota -->
+        <label for="{{ form.nota.id_for_label }}">
+            Nota do serviço:
+        </label>
+
+        {{ form.nota }}
+
+        <!-- Campo para escrever o comentário -->
+        <label for="{{ form.comentario.id_for_label }}">
+            Comentário:
+        </label>
+
+        {{ form.comentario }}
+
+        <!-- Apresenta erros de validação, caso existam -->
+        {% if form.errors %}
+            <p style="color: red;">
+                Verifique os campos preenchidos.
+            </p>
+            {{ form.errors }}
+        {% endif %}
+
+        <!-- Envia os dados para a View -->
+        <button type="submit">
+            Enviar avaliação
+        </button>
+
+    </form>
+
+    <!-- Retorna para os agendamentos -->
+    <a href="{% url 'meus_agendamentos' %}">
+        Voltar aos agendamentos
+    </a>
+
+</div>
+
+</body>
+</html>

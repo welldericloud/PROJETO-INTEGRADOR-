@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Meus Agendamentos</title>
+
+    <style>
+        /* Configurações gerais */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f4f8;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* Conteúdo principal */
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #263238;
+        }
+
+        /* Formulário de pesquisa */
+        .pesquisa {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        input, button {
+            padding: 10px;
+            margin-top: 8px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background-color: #1976d2;
+            color: white;
+            cursor: pointer;
+            border: none;
+        }
+
+        /* Cartão de agendamento */
+        .card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px #ccc;
+        }
+
+        /* Botão de avaliação */
+        .avaliar {
+            display: inline-block;
+            background-color: #2e7d32;
+            color: white;
+            padding: 10px 15px;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .avaliar:hover {
+            background-color: #1b5e20;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Meus Agendamentos</h1>
+
+    <!-- Pesquisa dos agendamentos pelo nome do cliente -->
+    <div class="pesquisa">
+
+        <form method="GET">
+
+            <label>Nome do cliente:</label>
+
+            <input
+                type="text"
+                name="cliente"
+                placeholder="Digite seu nome"
+                value="{{ cliente }}"
+                required
+            >
+
+            <button type="submit">
+                Consultar
+            </button>
+
+        </form>
+
+    </div>
+
+    <h2>Serviços solicitados</h2>
+
+    <!-- Percorre os agendamentos encontrados -->
+    {% for agendamento in agendamentos %}
+
+        <div class="card">
+
+            <h3>{{ agendamento.servico }}</h3>
+
+            <p>
+                <strong>Prestador:</strong>
+                {{ agendamento.prestador }}
+            </p>
+
+            <p>
+                <strong>Data:</strong>
+                {{ agendamento.data|date:"d/m/Y H:i" }}
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+
+                <span class="status">
+                    {{ agendamento.status }}
+                </span>
+            </p>
+
+            <!-- Verifica se o serviço foi concluído -->
+            {% if agendamento.status == "Concluído" %}
+
+                <!-- Verifica se já existe uma avaliação -->
+                {% if agendamento.avaliacao %}
+
+                    <p>Você já avaliou este serviço.</p>
+
+                {% else %}
+
+                    <!-- Direciona para o formulário de avaliação -->
+                    <a
+                        class="avaliar"
+                        href="{% url 'avaliar_servico' agendamento.id %}"
+                    >
+                        Avaliar serviço
+                    </a>
+
+                {% endif %}
+
+            {% elif agendamento.status == "Cancelado" %}
+
+                <p>Este agendamento foi cancelado.</p>
+
+            {% else %}
+
+                <p>Aguardando conclusão do serviço para avaliação.</p>
+
+            {% endif %}
+
+        </div>
+
+    <!-- Caso não existam registros -->
+    {% empty %}
+
+        <p>Você ainda não possui agendamentos.</p>
+
+    {% endfor %}
+
+</div>
+
+</body>
+</html>

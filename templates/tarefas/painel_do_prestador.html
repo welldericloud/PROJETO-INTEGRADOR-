@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Painel do Prestador</title>
+
+    <style>
+        /* Configurações gerais da página */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f2f4f8;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* Área principal */
+        .container {
+            max-width: 900px;
+            margin: auto;
+        }
+
+        /* Título */
+        h1 {
+            color: #263238;
+            text-align: center;
+        }
+
+        /* Formulário de pesquisa */
+        .pesquisa {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        input, select, button {
+            padding: 10px;
+            margin-top: 8px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            background-color: #1976d2;
+            color: white;
+            cursor: pointer;
+            border: none;
+        }
+
+        button:hover {
+            background-color: #125ca1;
+        }
+
+        /* Cartão de cada agendamento */
+        .card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px #ccc;
+        }
+
+        .status {
+            font-weight: bold;
+            color: #1976d2;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Painel do Prestador</h1>
+
+    <!-- Formulário para pesquisar pelo nome do prestador -->
+    <div class="pesquisa">
+
+        <form method="GET">
+
+            <label>Nome do prestador:</label>
+
+            <input
+                type="text"
+                name="prestador"
+                placeholder="Digite seu nome"
+                value="{{ prestador }}"
+                required
+            >
+
+            <button type="submit">Pesquisar</button>
+
+        </form>
+
+    </div>
+
+    <h2>Agendamentos recebidos</h2>
+
+    <!-- Percorre todos os agendamentos enviados pela View -->
+    {% for agendamento in agendamentos %}
+
+        <div class="card">
+
+            <!-- Informações do agendamento -->
+            <h3>{{ agendamento.servico }}</h3>
+
+            <p>
+                <strong>Cliente:</strong>
+                {{ agendamento.cliente }}
+            </p>
+
+            <p>
+                <strong>Data:</strong>
+                {{ agendamento.data|date:"d/m/Y H:i" }}
+            </p>
+
+            <p>
+                <strong>Status atual:</strong>
+                <span class="status">
+                    {{ agendamento.status }}
+                </span>
+            </p>
+
+            <!-- Formulário para modificar o status -->
+            <form
+                method="POST"
+                action="{% url 'alterar_status' agendamento.id %}"
+            >
+
+                <!-- Proteção CSRF obrigatória nos formulários POST -->
+                {% csrf_token %}
+
+                <label>Alterar status:</label>
+
+                <select name="status" required>
+
+                    <option value="Pendente"
+                        {% if agendamento.status == "Pendente" %}selected{% endif %}>
+                        Pendente
+                    </option>
+
+                    <option value="Confirmado"
+                        {% if agendamento.status == "Confirmado" %}selected{% endif %}>
+                        Confirmado
+                    </option>
+
+                    <option value="Concluído"
+                        {% if agendamento.status == "Concluído" %}selected{% endif %}>
+                        Concluído
+                    </option>
+
+                    <option value="Cancelado"
+                        {% if agendamento.status == "Cancelado" %}selected{% endif %}>
+                        Cancelado
+                    </option>
+
+                </select>
+
+                <button type="submit">
+                    Salvar alteração
+                </button>
+
+            </form>
+
+        </div>
+
+    <!-- Caso não existam agendamentos -->
+    {% empty %}
+
+        <p>Nenhum agendamento encontrado.</p>
+
+    {% endfor %}
+
+</div>
+
+</body>
+</html>

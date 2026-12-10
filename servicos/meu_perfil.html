@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}Meu perfil{% endblock %}
+
+{% block content %}
+<div class="container py-4" style="max-width: 600px;">
+  <h1 class="h3 mb-3">Meu perfil de prestador</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary">Salvar</button>
+  </form>
+</div>
+{% endblock %}
